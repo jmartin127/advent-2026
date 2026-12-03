@@ -27,7 +27,6 @@ package main
 
 import (
 	"bufio"
-	"fmt"
 	"os"
 )
 
@@ -66,51 +65,47 @@ func main() {
 	for _, color := range program {
 		colorCounts[color]++
 	}
-	for k, v := range colorCounts {
-		fmt.Printf("Key %c, Val %d\n", k, v)
-	}
 
+	// greedily search for the next max distance
 	currentInstruction := 'r'
-	distanceTraveled := 0
+	totalDistance := 0
 	additionalDistance := 0
-
-	for countRemainingColors(colorCounts) > 0 {
-		currentInstruction, additionalDistance = chooseMaxDistance(currentInstruction, distances[currentInstruction], colorCounts)
-		distanceTraveled += additionalDistance
-		fmt.Printf("Traveled to %c, %d\n", currentInstruction, additionalDistance)
+	for hasRemainingColors(colorCounts) {
+		currentInstruction, additionalDistance = chooseMaxDistance(distances[currentInstruction], colorCounts)
+		totalDistance += additionalDistance
 	}
 
-	println("Distance traveled: ", distanceTraveled)
+	println("Total distance traveled: ", totalDistance)
 }
 
-func chooseMaxDistance(instruction rune, distances map[rune]int, colorCounts map[rune]int) (rune, int) {
+func chooseMaxDistance(destinationDistances map[rune]int, colorCounts map[rune]int) (rune, int) {
 	// find the destination rune that would yield the largest distance and is still available
 	var chosenDestination rune
 	var maxDistance int
-	for destinationInstruction, distance := range distances {
-		// no more left of this one
-		if colorCounts[destinationInstruction] <= 0 {
+	for destination, distance := range destinationDistances {
+		// no more left of this color
+		if colorCounts[destination] <= 0 {
 			continue
 		}
 
-		// choose this one
+		// update the max, if we have found one
 		if distance > maxDistance {
+			chosenDestination = destination
 			maxDistance = distance
-			chosenDestination = destinationInstruction
 		}
 	}
 
-	// decrement the counts for the one that was chosen
+	// decrement the counts for the one that was chosen so we don't pick it again
 	colorCounts[chosenDestination]--
 
 	return chosenDestination, maxDistance
 }
 
-func countRemainingColors(colorCounts map[rune]int) int {
-	totalCounts := 0
+func hasRemainingColors(colorCounts map[rune]int) bool {
 	for _, count := range colorCounts {
-		totalCounts += count
+		if count > 0 {
+			return true
+		}
 	}
-
-	return totalCounts
+	return false
 }
