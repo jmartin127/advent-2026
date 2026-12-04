@@ -74,14 +74,11 @@ type Point struct {
 func main() {
 	matrix := loadMatrix("../input.txt")
 	total := 0
+
+	// check every position
 	for i, row := range matrix {
 		for j := range row {
-			point := Point{
-				i: i,
-				j: j,
-			}
-			result := findNumSquaresAtPosition(point, matrix)
-			total += result
+			total += findNumSquaresAtPosition(Point{i: i, j: j}, matrix)
 		}
 	}
 	println(total)
@@ -98,11 +95,8 @@ func findNumSquaresAtPosition(point Point, matrix [][]bool) int {
 	// second: to the right and down (never up or to the left)
 	numFound := 0
 	for i := point.i; i < len(matrix); i++ {
-		for j := point.j + 1; j < len(matrix); j++ { // TODO see if this is right (plus 1)
-			second := Point{
-				i: i,
-				j: j,
-			}
+		for j := point.j + 1; j < len(matrix); j++ { // ensure we don't duplicate squares (+1)
+			second := Point{i: i, j: j}
 			if hasSquareStartingAtPoints(point, second, matrix) {
 				numFound++
 			}
@@ -112,46 +106,35 @@ func findNumSquaresAtPosition(point Point, matrix [][]bool) int {
 	return numFound
 }
 
-// Accounts for any type of square (slanted, etc.)
+// accounts for any type of square (slanted, etc.), by taking two points and inferring the others
 func hasSquareStartingAtPoints(first Point, second Point, matrix [][]bool) bool {
-	// fmt.Printf("Checking first (%d,%d) vs second (%d,%d)\n", first.i, first.j, second.i, second.j)
+	// check that points 1 and 2 have values (trees)
 	if !hasValueAtPosition(first, matrix) || !hasValueAtPosition(second, matrix) {
 		return false
 	}
 
-	// check for same position
+	// do not process identical points
 	if first.i == second.i && first.j == second.j {
 		return false
 	}
 
-	// run (2nd point's j minus 1st point's j)
-	rise := second.i - first.i
-	if rise < 0 {
-		return false
-	}
-
-	// rise (2nd point's i minus 1st point's i)
+	// compute the run (2nd point's i minus 1st point's i)
 	run := second.j - first.j
-	if run < 0 {
+
+	// compute the rise (2nd point's j minus 1st point's j)
+	rise := second.i - first.i
+
+	// only to the right and down (avoids duplicates)
+	if rise < 0 || run < 0 {
 		return false
 	}
 
-	//fmt.Printf("Setting third i=%d. Second i = %d, run = %d\n", second.i+run, second.i, run)
-	third := Point{
-		i: second.i + run,
-		j: second.j - rise,
-	}
-	fourth := Point{
-		i: first.i + run,
-		j: first.j - rise,
-	}
-	// fmt.Printf("\tchecking third (%d,%d) vs fourth (%d,%d), run=%d, rise=%d\n", third.i, third.j, fourth.i, fourth.j, rise, run)
+	// compute & check points 3/4
+	third := Point{i: second.i + run, j: second.j - rise}
+	fourth := Point{i: first.i + run, j: first.j - rise}
 	if !hasValueAtPosition(third, matrix) || !hasValueAtPosition(fourth, matrix) {
 		return false
 	}
-
-	//fmt.Printf("Found square at point i=%d, j=%d, run=%d, rise=%d\n", first.i, first.j, rise, run)
-	//fmt.Printf("\t\tOne (%d,%d), Two (%d,%d), Three (%d,%d), Four (%d,%d)\n", first.i, first.j, second.i, second.j, third.i, third.j, fourth.i, fourth.j)
 
 	return true
 }

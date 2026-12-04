@@ -73,7 +73,6 @@ package main
 
 import (
 	"bufio"
-	"fmt"
 	"os"
 )
 
@@ -81,7 +80,7 @@ func main() {
 	matrix := loadMatrix("../input.txt")
 	total := 0
 	for i, row := range matrix {
-		for j, _ := range row {
+		for j := range row {
 			result := findNumSquaresAtPosition(i, j, matrix)
 			total += result
 		}
@@ -108,18 +107,15 @@ func findNumSquaresAtPosition(i int, j int, matrix [][]bool) int {
 }
 
 func squareExistsOfLengthN(i int, j int, length int, matrix [][]bool) bool {
-	// fmt.Printf("Checking %d, %d, and length %d\n", i, j, length)
 	result := hasValueAtPosition(i, j, matrix) && // top-left
 		hasValueAtPosition(i, j+length, matrix) && // top-right
 		hasValueAtPosition(i+length, j, matrix) && // bottom-left
 		hasValueAtPosition(i+length, j+length, matrix) // bottom-right
-	// fmt.Printf("Result %v\n", result)
 
 	return result
 }
 
 func hasValueAtPosition(i int, j int, matrix [][]bool) bool {
-	// fmt.Printf("\t checking for value at %d, %d\n", i, j)
 	if i >= len(matrix) || j >= len(matrix) {
 		return false
 	}
@@ -151,8 +147,4 @@ func loadMatrix(filePath string) [][]bool {
 	}
 
 	return matrix
-}
-
-func printMatrixSize(matrix [][]bool) {
-	fmt.Printf("Size of matrix: %d\n", len(matrix))
 }
