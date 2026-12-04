@@ -83,26 +83,20 @@ func findShortestSequence(uniqChars map[rune]int, partialBarcode string) string 
 			break
 		}
 	}
-	//fmt.Printf("Found valid seq length of %d for partial barcode %s. Valid seq %s\n", len(validSeq), partialBarcode, validSeq)
 
 	return validSeq
 }
 
 func findValidSeq(seqLen int, chars []rune) string {
-	//fmt.Printf("\t\t\tCalled findValidSeq with seqLen=%d, chars=%+v\n", seqLen, chars)
-
 	seq := ""
 	for frame := 0; frame < seqLen; frame++ {
 		charFound := findValidCharForFrame(frame, seqLen, chars)
-		//fmt.Printf("\t\t\t\tfind valid char for frame=%d, seqLen=%d, charFound=%c\n", frame, seqLen, charFound)
 		if charFound == 0 {
 			return ""
 		}
 
 		seq += string(charFound)
 	}
-
-	//fmt.Printf("\t\t\tReturning %s\n", seq)
 
 	return seq
 }
