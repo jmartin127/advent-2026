@@ -21,3 +21,12 @@ func ReadLines(name string) ([]string, error) {
 
 	return lines, scanner.Err()
 }
+
+func ReadLine(name string) string {
+	lines, err := ReadLines("../input.txt")
+	if err != nil {
+		panic(err)
+	}
+
+	return lines[0]
+}
